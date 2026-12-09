@@ -185,6 +185,12 @@ body{font-size:16px}.search input,.lens-btn,.marker,.search-results button{font-
 @media(max-width:760px){.example-footer{position:sticky;bottom:0;z-index:6;padding-left:24px;padding-right:24px}}
 @media(max-width:950px) and (min-width:761px){.example-safeguard-heading{align-items:flex-start;flex-direction:column;gap:8px}}
 
+@media(max-width:760px){
+ .topbar{position:relative;z-index:25;padding-top:14px}
+ .topbar .brand{display:block;min-height:43px;padding-right:52px}
+ .topbar .site-menu{top:16px}
+ .topbar .filter-popover{top:calc(100% + 6px)}
+}
 </style></head><body>
 <a href="#reading" class="sr-only">Skip to control information</a>
 <main class="layout"><section class="map-column" aria-label="Interactive safeguard map">
@@ -973,6 +979,23 @@ function clearDestinationFilters(){
  $('nav-group-select')?.focus({preventScroll:true});
  announce('All filters cleared. The current group and map view are unchanged.');
 }
+const mobileHeaderLayout=matchMedia('(max-width:760px)');
+const atlasTopbar=document.querySelector('.topbar');
+const atlasSiteMenu=$('menu-toggle').parentElement;
+const atlasFilters=$('filters');
+function placeAtlasHeaderControls(){
+ const focused=document.activeElement;
+ if(mobileHeaderLayout.matches){
+  atlasTopbar.insertBefore(atlasSiteMenu,atlasTopbar.querySelector('.search-wrap'));
+  atlasTopbar.append(atlasFilters);
+ }else{
+  $('reading').prepend(atlasSiteMenu);
+  atlasTopbar.after(atlasFilters);
+ }
+ if(atlasSiteMenu.contains(focused)||atlasFilters.contains(focused))focused.focus({preventScroll:true});
+}
+placeAtlasHeaderControls();
+mobileHeaderLayout.addEventListener('change',placeAtlasHeaderControls);
 $('menu-toggle').onclick=()=>{const open=$('site-menu-list').hidden;$('site-menu-list').hidden=!open;$('menu-toggle').setAttribute('aria-expanded',String(open));};
 const search=$('search');search.oninput=()=>{const q=search.value.trim().toLowerCase(),res=q?db.controls.filter(c=>searchText(c).includes(q)):[];$('search-results').hidden=!q;$('search-results').innerHTML=res.length?res.map(c=>`<button data-search="${c.id}">${esc(c.display_name)}</button>`).join(''):'<div style="padding:10px;font-size:13px">No matching safeguards in this test.</div>';};
 $('search-results').onclick=e=>{const b=e.target.closest('[data-search]');if(!b)return;select(b.dataset.search);search.value='';$('search-results').hidden=true;};
