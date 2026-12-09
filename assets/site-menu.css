@@ -1,0 +1,62 @@
+@font-face {
+  font-family: "Atlas Menu Mono";
+  src: url("fonts/ibm-plex-mono-400.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atlas Menu Sans";
+  src: url("fonts/ibm-plex-sans-400.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atlas Menu Sans";
+  src: url("fonts/ibm-plex-sans-600.woff") format("woff");
+  font-weight: 600;
+  font-display: swap;
+}
+header:has(> .site-menu) { position: relative; }
+.site-menu { position: absolute; right: 18px; top: 13px; z-index: 15; }
+.site-menu > button, .site-menu > button:hover:not(:disabled) {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfdfd;
+  color: var(--ink);
+  font: 15px/1.55 "Atlas Menu Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+#site-menu-list {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  width: 265px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fcfdfd;
+  box-shadow: 0 10px 30px -17px #263b4655, 0 1px 2px #263b4611;
+  backdrop-filter: blur(14px);
+  font: 15px/1.55 "Atlas Menu Sans", system-ui, sans-serif;
+}
+#site-menu-list .eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font: 10px/1.6 "Atlas Menu Mono", monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+#site-menu-list a {
+  display: block;
+  text-align: left;
+  padding: 8px 0;
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: none;
+}
+#site-menu-list a:hover { color: var(--blue, var(--focus)); }
+#site-menu-list [aria-current=page] { color: var(--blue, var(--focus)); font-weight: 600; }
+@media (max-width: 760px) { .site-menu { top: 16px; } }

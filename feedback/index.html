@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback &amp; Corrections · Safeguard Atlas</title>
+<style>
+:root {
+  --bg: #f3f5f6;
+  --surface: #fcfdfd;
+  --ink: #303d42;
+  --muted: #52636b;
+  --line: #d1dadd;
+  --accent: #285a71;
+  --focus: #3c7e9b;
+  --serif: Newsreader, Georgia, serif;
+  --sans: "IBM Plex Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--sans); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.skip { position: absolute; inset: .5rem auto auto .5rem; transform: translateY(-200%); background: white; padding: .5rem; z-index: 1; }
+.skip:focus { transform: none; }
+header { border-bottom: 1px solid var(--line); }
+.brand { display: inline-block; padding: .9rem clamp(1.25rem, 3vw, 2rem); font: 500 1.65rem/1.13 var(--serif); color: var(--ink); text-decoration: none; }
+.brand:hover { color: var(--accent); }
+.brand small { display: block; margin-bottom: .2rem; color: var(--muted); font: .69rem/1.5 "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+.wrap { width: min(100% - 2.5rem, 58rem); margin-inline: auto; }
+.hero { background: var(--surface); border-bottom: 1px solid var(--line); padding-block: clamp(2.1rem, 5vw, 3.8rem) clamp(1.8rem, 4vw, 3rem); }
+h1 { margin: 0 0 .7rem; font: 400 clamp(2rem, 5vw, 3.15rem)/1.12 var(--serif); letter-spacing: -.025em; }
+.intro { max-width: 39rem; margin: 0; color: var(--muted); font-size: 1.06rem; }
+.form-area { padding-block: clamp(1.3rem, 3.5vw, 2.4rem) 3.5rem; }
+.card { max-width: 45rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: clamp(1rem, 3.8vw, 2rem); box-shadow: 0 6px 24px #263b460a; }
+form { display: grid; gap: 1.15rem; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+label { display: block; margin-bottom: .32rem; font-weight: 600; }
+.optional, .hint { color: var(--muted); font-size: .88rem; font-weight: 400; }
+.hint { margin: .3rem 0 0; }
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea { width: 100%; padding: .56rem .72rem; border: 1px solid #aebfc6; border-radius: 7px; background: white; }
+select { appearance: none; cursor: pointer; padding-right: 2rem; background: linear-gradient(45deg, transparent 50%, #52636b 50%) right .9rem center / .3rem .3rem no-repeat, linear-gradient(135deg, #52636b 50%, transparent 50%) right .6rem center / .3rem .3rem no-repeat, white; }
+textarea { min-height: 7rem; resize: vertical; }
+button { min-height: 44px; padding: .55rem 1rem; border: 1px solid var(--accent); border-radius: 7px; background: var(--accent); color: white; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #214d61; }
+button:disabled { opacity: .7; cursor: wait; }
+.status { margin: 0; }
+.status:not(:empty) { margin-top: .65rem; }
+.status.error { color: #962e2b; }
+#received h2 { margin: 0 0 .5rem; font: 400 1.9rem/1.2 var(--serif); }
+#received p { margin: 0 0 1.2rem; }
+@media (max-width: 38rem) { .row { grid-template-columns: 1fr; gap: 1.15rem; } }
+</style>
+<link rel="stylesheet" href="../assets/site-menu.css"><script defer src="../assets/site-menu.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="../"><small>A map of human choices</small>Safeguard Atlas</a><div class="site-menu"><button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu-list" aria-label="Open site menu">☰</button><nav id="site-menu-list" class="glass" aria-label="More from the project" hidden><div class="eyebrow">More from the project</div><a href="../">Safeguard Atlas</a><a href="../about/">About this project</a><a href="../inquiry/">Incident Inquiry</a><a href="../feedback/" aria-current="page">Feedback &amp; Corrections</a></nav></div></header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Feedback &amp; Corrections</h1>
+      <p class="intro">Help improve Safeguard Atlas. Flag something that may be inaccurate or unclear, suggest a missing safeguard, or tell us where the site could work better.</p>
+    </div>
+  </section>
+  <div class="wrap form-area">
+    <div class="card">
+      <p id="feedback-closed">Feedback submissions are currently closed</p>
+      <form hidden id="feedback" action="/api/feedback" method="post">
+        <div class="row">
+          <div>
+            <label for="category">Type of feedback</label>
+            <select id="category" name="category" required>
+              <option value="">Select a type</option>
+              <option>Factual correction</option>
+              <option>Missing safeguard</option>
+              <option>Classification or placement</option>
+              <option>Site issue</option>
+              <option>Other feedback</option>
+            </select>
+          </div>
+          <div>
+            <label for="target">Safeguard or page <span class="optional">(optional)</span></label>
+            <input id="target" name="target" maxlength="240" aria-describedby="target-hint">
+            <p class="hint" id="target-hint">Enter a name, page title, or Atlas URL.</p>
+          </div>
+        </div>
+        <div>
+          <label for="feedback-text">What should we review?</label>
+          <textarea id="feedback-text" name="feedback" maxlength="1800" rows="4" required aria-describedby="feedback-hint"></textarea>
+          <p class="hint" id="feedback-hint">Describe what you noticed and, if you have a suggestion, what you would change. Please leave out personal or confidential details.</p>
+        </div>
+        <div>
+          <label for="source">Supporting source <span class="optional">(optional)</span></label>
+          <input id="source" name="source" maxlength="1000" aria-describedby="source-hint">
+          <p class="hint" id="source-hint">A citation or link to a paper, standard, or other reference.</p>
+        </div>
+        <div>
+          <button id="submit-feedback" type="submit">Submit feedback</button>
+          <p id="status" class="status" role="status"></p>
+        </div>
+        <noscript><p>JavaScript is required to submit this form.</p></noscript>
+      </form>
+      <div id="received" hidden tabindex="-1">
+        <h2>Feedback received</h2>
+        <p>Thank you. Your submission has been saved for review.</p>
+        <button id="send-another" type="button">Send more feedback</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const form = document.querySelector('#feedback');
+const button = document.querySelector('#submit-feedback');
+const status = document.querySelector('#status');
+const received = document.querySelector('#received');
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (button.disabled) return;
+  if (location.protocol === 'file:') {
+    status.classList.add('error');
+    status.textContent = 'This preview shows the form. Open it through the local server to submit feedback.';
+    return;
+  }
+
+  const submission = Object.fromEntries(new FormData(form));
+  button.disabled = true;
+  status.classList.remove('error');
+  status.textContent = 'Submitting…';
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(submission),
+    });
+    const result = await response.json();
+    if (!response.ok || result.saved !== true) {
+      status.classList.add('error');
+      status.textContent = result.error || 'We could not confirm receipt. Your entries are still here.';
+      return;
+    }
+    form.reset();
+    form.hidden = true;
+    received.hidden = false;
+    received.focus();
+  } catch {
+    status.classList.add('error');
+    status.textContent = 'We could not confirm receipt. Your entries are still here.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.querySelector('#send-another').addEventListener('click', () => {
+  received.hidden = true;
+  status.textContent = '';
+  form.hidden = false;
+  document.querySelector('#category').focus();
+});
+</script>
+</body>
+</html>
