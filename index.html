@@ -191,6 +191,23 @@ body{font-size:16px}.search input,.lens-btn,.marker,.search-results button{font-
  .topbar .site-menu{top:16px}
  .topbar .filter-popover{top:calc(100% + 6px)}
 }
+@media(max-width:760px){
+ /* Keep the button's hit area larger than its visible label. */
+ .marker,.marker.area,.marker.active,.marker:hover{
+  font-size:12px;line-height:1.28;gap:5px;min-width:44px;min-height:44px;padding:10px 9px;
+  isolation:isolate;background:transparent;border-color:transparent!important;box-shadow:none;outline:none;
+ }
+ .marker::before{
+  content:'';position:absolute;inset:7px 0;z-index:-1;pointer-events:none;
+  background:#f6fbfef5;border:1px solid #b5cbd5;border-radius:12px;box-shadow:0 3px 10px #28485812;
+ }
+ .marker:hover::before{background:#e9f4fa;border-color:#6c9fb7}
+ .marker.active::before{background:#e8f4fa;border:2px solid #4c91af;box-shadow:0 0 0 2px #8cbfd326}
+ .marker:focus-visible::before{outline:2px solid var(--blue);outline-offset:2px}
+ .marker-text{overflow-wrap:anywhere}
+ .marker-count{font-size:0;line-height:0;padding:2px 4px;border-radius:7px;background:#e2eef5}
+ .marker-count::before{content:attr(data-count);display:block;font:10px/1.15 var(--sans)}
+}
 </style></head><body>
 <a href="#reading" class="sr-only">Skip to control information</a>
 <main class="layout"><section class="map-column" aria-label="Interactive safeguard map">
@@ -936,7 +953,7 @@ function computeMarkerDefinitions(){if(db.catalogue_test&&!state.route&&!state.e
 function markerDefinitions(){return navMarkers();}
 let markerSignature='';
 function activateDefinition(d){if(d.type==='area'||d.type==='group')navOpen(d.id);else {const m=mapById(d.mappingId)||chooseMapping(d.id);select(d.id,m.id,false,true);}}
-function rebuildMarkers(){markerSignature=markerDefinitions().map(d=>d.key+'@'+(d.mappingId||'')+'@'+!!d.active+'@'+(d.count||'')).join('|');const root=$('markers');root.innerHTML='';markerNodes=[];if(!engine)return;for(const d of markerDefinitions()){const b=document.createElement('button');b.className='marker '+(d.type==='area'||d.type==='group'?'area':'')+(d.active?' active':'');b.innerHTML=`${d.type==='area'||d.type==='group'?'<span class="dot" aria-hidden="true"></span>':''}<span class="marker-text">${esc(d.label)}</span>${d.count?`<span class="marker-count">${d.count} matches</span>`:''}${d.type==='area'?'<span class="marker-arrow" aria-hidden="true">↗</span>':''}`;b.setAttribute('aria-label',`${d.type==='area'?'Explore area':'Select safeguard'}: ${d.label}${d.count?', '+d.count+' matching safeguards':''}`);b.onclick=()=>activateDefinition(d);root.append(b);markerNodes.push({d,b});}layoutMarkers();}
+function rebuildMarkers(){markerSignature=markerDefinitions().map(d=>d.key+'@'+(d.mappingId||'')+'@'+!!d.active+'@'+(d.count||'')).join('|');const root=$('markers');root.innerHTML='';markerNodes=[];if(!engine)return;for(const d of markerDefinitions()){const b=document.createElement('button');b.className='marker '+(d.type==='area'||d.type==='group'?'area':'')+(d.active?' active':'');b.innerHTML=`${d.type==='area'||d.type==='group'?'<span class="dot" aria-hidden="true"></span>':''}<span class="marker-text">${esc(d.label)}</span>${d.count?`<span class="marker-count" data-count="${d.count}">${d.count} matches</span>`:''}${d.type==='area'?'<span class="marker-arrow" aria-hidden="true">↗</span>':''}`;b.setAttribute('aria-label',`${d.type==='area'?'Explore area':'Select safeguard'}: ${d.label}${d.count?', '+d.count+' matching safeguards':''}`);b.onclick=()=>activateDefinition(d);root.append(b);markerNodes.push({d,b});}layoutMarkers();}
 function measureLabel(b){const max=Math.min(mobile()?230:310,engine.width-32),cached=b._measurement;if(cached?.max===max)return cached;const hidden=b.hidden;b.style.visibility='hidden';b.hidden=false;b.style.maxWidth=max+'px';const result={max,w:b.offsetWidth||Math.min(max,220),h:b.offsetHeight||40};b.hidden=hidden;b.style.visibility='';b._measurement=result;return result;}
 function updateLocationCue(selectedVisible){const cue=$('location-cue');if(state.mode==='examples'){cue.hidden=true;return;}if(!engine||state.mode==='area'&&state.readingArea==='rear'&&!state.selected){cue.hidden=true;return;}
  // Label collision/caps and progressive detail do not determine object visibility.
@@ -1101,9 +1118,12 @@ function isHomeState(){if(state.mode!=='intro'||state.navStage!=='quiet'||active
 
 // Compact, naturally sized v13 labels; no callout lines or selection-dependent rearrangement.
 const compactMetrics=new Map();
-function compactMeasure(d,width){const max=Math.min(310,Math.max(160,(width-124)/2)),key=d.key+'|'+d.label+'|'+max;
+function compactMeasure(d,width){
+ const narrow=mobile();
+ const max=narrow?Math.min(280,Math.max(144,(width-124)*.45)):Math.min(310,Math.max(160,(width-124)/2));
+ const key=d.key+'|'+d.label+'|'+max+(narrow?'|mobile|'+(d.count||0):'');
  if(compactMetrics.has(key))return compactMetrics.get(key);
- const button=document.createElement('button');button.className='marker'+(d.type==='area'?' area':'');button.setAttribute('aria-hidden','true');button.tabIndex=-1;button.innerHTML=`${d.type==='area'?'<span class="dot"></span>':''}<span class="marker-text">${esc(d.label)}</span>${d.count?`<span class="marker-count">${d.count} matches</span>`:''}${d.type==='area'?'<span class="marker-arrow">↗</span>':''}`;button.style.maxWidth=max+'px';button.style.position='static';button.style.transform='none';$('label-measure').append(button);const result={w:Math.min(max,button.offsetWidth||Math.min(max,24+d.label.length*7.4)),h:button.offsetHeight||38,max};button.remove();compactMetrics.set(key,result);return result;
+ const button=document.createElement('button');button.className='marker'+(d.type==='area'?' area':'');button.setAttribute('aria-hidden','true');button.tabIndex=-1;button.innerHTML=`${d.type==='area'?'<span class="dot"></span>':''}<span class="marker-text">${esc(d.label)}</span>${d.count?`<span class="marker-count" data-count="${d.count}">${d.count} matches</span>`:''}${d.type==='area'?'<span class="marker-arrow">↗</span>':''}`;button.style.maxWidth=max+'px';button.style.position='static';button.style.transform='none';$('label-measure').append(button);const result={w:Math.min(max,button.offsetWidth||Math.min(max,24+d.label.length*7.4)),h:button.offsetHeight||38,max};button.remove();compactMetrics.set(key,result);return result;
 }
 function compactLabelSlots(defs,width,height,projections,metrics){
  // A branch's full set defines the slots, even while only one safeguard is selected.
