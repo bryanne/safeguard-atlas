@@ -69,7 +69,7 @@ html,body{height:100%;overflow:hidden}
 .reading .description p{font-size:15px;line-height:1.65;margin:0 0 17px}
 .reading .risk-section{margin-top:28px}.reading .risk-section ul{margin:0;padding-left:18px;font-size:14px}.reading .risk-section li{margin:7px 0}
 .reading .limits-box{margin-top:26px;padding:16px 18px;background:#edf4f8;border-radius:8px}.reading .limits-box p{font-size:14px;line-height:1.6;margin:0 0 10px}.reading .limits-box p:last-child{margin-bottom:0}
-.reading .record-link{font-size:13px;color:var(--blue);padding:0;text-align:left;margin-top:22px}
+.reading .record-link{font-size:13px;color:var(--blue);padding:0;text-align:left;margin-top:22px}.nav-destinations [data-clear-destination-filters]{color:var(--blue);padding:0}
 .connected{margin-top:28px;padding-top:22px}.connected button{border:0;padding:10px 0;color:var(--blue);font-size:14px}.connected button strong{font-weight:400}
 .panel-return{font-size:12px;color:var(--blue)}
 .site-menu{position:absolute;right:18px;top:13px;z-index:15}.site-menu>button{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#fcfdfd}
@@ -717,7 +717,7 @@ function destinationHasMatches(group,allowed=matchingSafeguardIds()){
 function navBranchRows(node){
  if(node.level===1)return node.groups.map(id=>navGroups.get(id)).filter(g=>!activeFilters()||nodeMatches(g).length).map(g=>`<button class="filtered-item nav-choice" data-nav="${g.id}"><span>${esc(g.label)}</span><span aria-hidden="true">→</span></button>`).join('');
  const allowed=matchingSafeguardIds();
- if(!destinationHasMatches(node,allowed))return `<p class="muted">${emptyDestinationMessage}</p>`;
+ if(!destinationHasMatches(node,allowed))return `<p class="muted">${emptyDestinationMessage}</p><button type="button" class="inline-btn" data-clear-destination-filters>Clear all filters</button>`;
  const own=navChildren(node,allowed);return own.map(id=>{const m=db.mappings.find(m=>m.control_id===id&&m.nav_group_id===node.id&&!m.linked_method);return `<button class="filtered-item" data-map-select="${m.id}" aria-pressed="${state.selected===id}">${esc(byId(id).display_name)}</button>`;}).join('')||'<p class="muted">This destination is a safeguard with its own content.</p>';
 }
 function navPanel(){const node=navNode(state.readingArea);if(!node)return '<p>Select a map area.</p>';const desc={ 'Human Controls':'Review and intervene in what the system does.','Risk and Safety Planning':'Identify risks and plan how to manage them.','Governance':'Set responsibilities, rules and accountability for AI.','Agent Network':'Explore safeguards for agent identities, communication and collective behaviour.','Agent Oversight':'Explore how additional AI models monitor, check and supervise an agent’s work.','Monitoring and Response':'Observe activity, detect concerns, intervene and recover.','Infrastructure Security':'Protect the infrastructure, access and software that support AI systems.','Sandboxing and Containment':'Set boundaries on execution, access and resources.'};
@@ -950,7 +950,7 @@ function drawLeaders(){const svg=$('paths');svg.querySelectorAll('.label-leader,
 function createPaths(){const svg=$('paths');svg.innerHTML='';pathNodes=[];let links=[];if(state.route?.drawing)links=[{from:state.route.from,to:state.route.to,type:'relationship',fromMappingId:state.route.fromMappingId,toMappingId:state.route.toMappingId}];else if(state.example&&state.exampleTransition){const tr=state.exampleTransition;links=[{from:mapById(tr.fromMappingId).control_id,to:mapById(tr.toMappingId).control_id,type:'relationship',...tr}]};for(const link of links){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('class','connection-line '+(link.type==='observation'?'observation':state.route||state.exampleTransition?'reveal':''));if(link.type==='checkpoint')p.style.strokeDasharray='3 5';svg.append(p);const a=document.createElementNS(svg.namespaceURI,'circle'),b=document.createElementNS(svg.namespaceURI,'circle');for(const n of [a,b]){n.setAttribute('r','5');n.setAttribute('fill','#4c91af');n.setAttribute('stroke','#fff');n.setAttribute('stroke-width','2');svg.append(n);}pathNodes.push({link,p,a,b});}drawPaths();drawLeaders();}
 function drawPaths(){if(!engine)return;for(const {link,p,a,b} of pathNodes){const pa=engine.project(anchor(mapById(link.fromMappingId)),[]),pb=engine.project(anchor(mapById(link.toMappingId)),[]);const show=pa.visible&&pb.visible;for(const n of [p,a,b])n.style.display=show?'':'none';if(!show)continue;const lift=Math.min(105,Math.max(35,Math.abs(pb.x-pa.x)*.2));p.setAttribute('d',`M ${pa.x} ${pa.y} C ${pa.x} ${pa.y-lift}, ${pb.x} ${pb.y-lift}, ${pb.x} ${pb.y}`);a.setAttribute('cx',pa.x);a.setAttribute('cy',pa.y);b.setAttribute('cx',pb.x);b.setAttribute('cy',pb.y);}}
 function updateMap(){emphasize();rebuildMarkers();createPaths();engine?.schedule();}
-function panelClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.nav){navOpen(d.nav);return;}if('exitExample'in d)closeExamples();else if(d.exampleStep!==undefined)exampleStep(Number(d.exampleStep));else if('review'in d)openReview();else if(d.area)openArea(d.area);else if('back'in d)back();else if('index'in d)openIndex();else if(d.exampleId)openExample(d.exampleId);else if('examples'in d)openExamples();else if('example'in d)openExamples();else if('locate'in d)locate();else if(d.mapSelect){const m=mapById(d.mapSelect);select(m.control_id,m.id);}else if(d.exampleControl){const m=exampleMapping(d.exampleControl);select(d.exampleControl,m.id);}else if(d.select){if(b.closest('#selector-host'))selectFromSelector(d.select);else select(d.select);}else if(d.go)go(d.go);else if(d.record)openIndex(d.record);else if(d.expand){state.indexRecord=state.indexRecord===d.expand?null:d.expand;renderIndex();}else if(d.connect){const r=db.relationships.find(r=>r.id===d.rel);connection(d.connect,d.connectionNote||r.rationale);}else if('clearRoute'in d){save();state.token++;state.route=null;renderPanel();updateMap();}else if('clearFilters'in d)clearFilters();else if(d.step!==undefined){save();state.token++;state.step=+d.step;state.selected=currentExample().steps[state.step].control_id;state.selectedMappingId=exampleMapping(state.selected).id;renderPanel();updateMap();setScroll(0);}}
+function panelClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.nav){navOpen(d.nav);return;}if('exitExample'in d)closeExamples();else if(d.exampleStep!==undefined)exampleStep(Number(d.exampleStep));else if('review'in d)openReview();else if(d.area)openArea(d.area);else if('back'in d)back();else if('index'in d)openIndex();else if(d.exampleId)openExample(d.exampleId);else if('examples'in d)openExamples();else if('example'in d)openExamples();else if('locate'in d)locate();else if(d.mapSelect){const m=mapById(d.mapSelect);select(m.control_id,m.id);}else if(d.exampleControl){const m=exampleMapping(d.exampleControl);select(d.exampleControl,m.id);}else if(d.select){if(b.closest('#selector-host'))selectFromSelector(d.select);else select(d.select);}else if(d.go)go(d.go);else if(d.record)openIndex(d.record);else if(d.expand){state.indexRecord=state.indexRecord===d.expand?null:d.expand;renderIndex();}else if(d.connect){const r=db.relationships.find(r=>r.id===d.rel);connection(d.connect,d.connectionNote||r.rationale);}else if('clearRoute'in d){save();state.token++;state.route=null;renderPanel();updateMap();}else if('clearDestinationFilters'in d)clearDestinationFilters();else if('clearFilters'in d)clearFilters();else if(d.step!==undefined){save();state.token++;state.step=+d.step;state.selected=currentExample().steps[state.step].control_id;state.selectedMappingId=exampleMapping(state.selected).id;renderPanel();updateMap();setScroll(0);}}
 $('panel').onclick=$('panel-header').onclick=$('location-cue').onclick=$('selector-host').onclick=$('example-footer').onclick=panelClick;
 
 $('selector-host').onfocusin=e=>{const b=e.target.closest('[data-select]');if(b)engine?.previewTargets(targets(b.dataset.select));};$('selector-host').onfocusout=()=>engine?.clearHover();
@@ -960,6 +960,19 @@ for(const key of ['risk','function'])for(const x of db[key==='risk'?'risks':'fun
 for(const key of ['risk','function'])$(key).onchange=changeFilters;
 function clearFilters(){for(const key of ['risk','function'])$(key).value='';changeFilters();}
 $('clear-filters').onclick=clearFilters;
+function clearDestinationFilters(){
+ const node=navNode(state.readingArea);
+ if(state.mode!=='area'||node?.level!==2||!activeFilters())return;
+ save();state.token++;
+ for(const key of Object.keys(state.filters)){
+  state.filters[key]='';
+  const control=$(key);if(control)control.value='';
+ }
+ focusStandaloneDestination(node);
+ updateSummary();renderPanel();updateMap();
+ $('nav-group-select')?.focus({preventScroll:true});
+ announce('All filters cleared. The current group and map view are unchanged.');
+}
 $('menu-toggle').onclick=()=>{const open=$('site-menu-list').hidden;$('site-menu-list').hidden=!open;$('menu-toggle').setAttribute('aria-expanded',String(open));};
 const search=$('search');search.oninput=()=>{const q=search.value.trim().toLowerCase(),res=q?db.controls.filter(c=>searchText(c).includes(q)):[];$('search-results').hidden=!q;$('search-results').innerHTML=res.length?res.map(c=>`<button data-search="${c.id}">${esc(c.display_name)}</button>`).join(''):'<div style="padding:10px;font-size:13px">No matching safeguards in this test.</div>';};
 $('search-results').onclick=e=>{const b=e.target.closest('[data-search]');if(!b)return;select(b.dataset.search);search.value='';$('search-results').hidden=true;};
@@ -993,11 +1006,16 @@ function activateControl(id,mappingId=null){const m=mapById(mappingId)||chooseMa
 function pickNode(id){id=navForPhysical(id)||id;const n=navNode(id);if(!n)return;if(state.mode==='area'&&state.readingArea===id&&state.navStage==='picked'){navOpen(id);return;}
  save();state.token++;state.mode='area';state.readingArea=id;state.navArea=n.level===1?n.id:n.area_id;state.navGroup=n.level===2?n.id:null;state.navStage='picked';state.selected=null;state.selectedMappingId=null;state.route=null;state.example=false;selectorSignature='';renderPanel();setScroll(0);updateMap();announce(`${n.label} selected. Select its label or this object again to explore.`);
 }
+function focusStandaloneDestination(node){
+ if(!node.control_id||node.children.length)return;
+ const m=db.mappings.find(m=>m.control_id===node.control_id&&m.nav_group_id===node.id);
+ state.mode='control';state.selected=m.control_id;state.selectedMappingId=m.id;state.navStage='focus';
+}
 function navOpen(id){id=navForPhysical(id)||id;const n=navNode(id);if(!n)return;
  if(state.mode==='area'&&state.readingArea===id&&state.navStage==='browse'&&(!engine||engine.level()===(n.level===1?2:3)||engine.view===id&&engine.anim))return;
  save();state.token++;state.mode='area';state.readingArea=id;state.navArea=n.level===1?n.id:n.area_id;state.navGroup=n.level===2?n.id:null;state.navStage='browse';state.selected=null;state.selectedMappingId=null;state.route=null;state.example=false;state.exampleTransition=null;
  const hasMatches=n.level===1||destinationHasMatches(n);
- if(n.level===2&&n.control_id&&!n.children.length&&hasMatches){const m=db.mappings.find(m=>m.control_id===n.control_id&&m.nav_group_id===id);state.mode='control';state.selected=m.control_id;state.selectedMappingId=m.id;state.navStage='focus';}
+ if(n.level===2&&hasMatches)focusStandaloneDestination(n);
  // One framing for this group, never an additional per-safeguard zoom.
  const c=scene.cameras[id],already=engine?.level()===3&&n.level===2&&engine.isNearby(c.target,8)&&engine.target.distanceTo(new THREE.Vector3(...c.target))<.8;
  if(!already)navigate(id);else {state.view=id;if(engine)engine.view=id;}selectorSignature='';renderPanel();setScroll(0);updateMap();announce(`${n.label}. ${hasMatches?(n.level===1?'Level 2 destinations available.':'Level 3 safeguards available.'):emptyDestinationMessage}`);
