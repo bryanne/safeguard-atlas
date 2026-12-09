@@ -70,7 +70,7 @@ small,.quiet{font-size:.875rem;color:var(--muted)}
 @media(max-width:720px){.wrap{padding-inline:22px}}
 .site-header{position:relative;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
 .site-head{min-height:69px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 18px 10px 20px}
-.brand{font:500 26px/1.1 var(--serif);padding-top:7px}
+.brand{font:500 26px/1.1 var(--serif);padding-top:7px;color:inherit;text-decoration:none}
 .brand small{display:block;font:10px/1.6 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
 .hero{border-bottom:1px solid var(--line);background:var(--surface)}
 .hero-inner{padding-block:19px 18px}
@@ -90,17 +90,16 @@ small,.quiet{font-size:.875rem;color:var(--muted)}
 .case-head h2{max-width:29ch;font-size:26px;overflow-wrap:anywhere}
 .case-head .case-title-wide{max-width:none}
 .case-summary{max-width:65ch;margin:0;font-size:15px;line-height:1.65}
-.case-meta{font-size:.82rem;color:var(--muted);margin:0 0 5px}
-.case-head-text,.case-summary,.case-links{grid-column:1}
+.case-copy{display:grid;gap:6px;min-width:0}
 .case-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.84rem}
-.illustration{grid-column:2;grid-row:1/4;height:116px;position:relative;display:grid;place-items:center;isolation:isolate}
+.illustration{grid-column:2;grid-row:1;height:116px;position:relative;display:grid;place-items:center;isolation:isolate}
 .illustration::before{content:'';position:absolute;inset:4px 3px;border-radius:48%;background:radial-gradient(ellipse,#d8eaf3 9%,transparent 68%);z-index:-1}
 .illustration::after{content:'';position:absolute;width:84%;height:62%;border:1px solid #bdd4df;border-radius:50%;transform:rotate(-18deg);z-index:-1}
 .visual.incoming{animation:appear .24s ease-out both}
 .visual.outgoing{position:absolute;animation:disappear .24s ease-out both;pointer-events:none}
 @keyframes appear{from{opacity:0}to{opacity:1}}
 @keyframes disappear{to{opacity:0}}
-.visual{width:176px;height:106px;position:relative}
+.visual{width:176px;height:106px;position:relative;scale:1.15}
 .art-piece{position:absolute;background:var(--surface);border:1px solid #779fb2;box-shadow:0 5px 13px #355a741c}
 .art-doc{width:55px;height:72px;top:8px;right:18px;border-radius:7px;transform:rotate(12deg)}
 .art-doc::before,.art-doc::after{content:'';position:absolute;height:2px;border-radius:2px;left:9px;background:#578298;box-shadow:0 8px #9fbccb,0 16px #9fbccb}
@@ -188,14 +187,14 @@ details[open]>summary>.indicator::before{content:'−'}
 .case-choices{display:none}
 .mobile-selector{display:block;width:100%;padding:6px 10px;border:1px solid #aebfc8;border-radius:8px;background:var(--surface);font-size:.9rem}
 .case-shell{margin-top:12px}
-.case-head{padding:12px 12px 11px;grid-template-columns:minmax(0,1fr) 77px;gap:2px}
-.case-meta{font-size:.75rem}
+.case-head{padding:12px 12px 11px;grid-template-columns:minmax(0,1fr) 85px;gap:2px}
 .case-head h2{font-size:25px}
+.case-copy{display:contents}
 .case-head .illustration{grid-row:1}
 .case-summary,.case-links{grid-column:1/-1}
 .case-summary{font-size:.875rem}
-.illustration{height:73px;width:77px;overflow:clip}
-.visual{scale:.54;min-width:176px;position:absolute;left:50%;translate:-50% 0}
+.illustration{height:73px;width:85px;overflow:clip}
+.visual{scale:.59;min-width:176px;position:absolute;left:50%;translate:-50% 0}
 .illustration::after{width:91%}
 .case-links{margin-top:4px;line-height:1.4}
 .case-body{padding:12px 12px 17px}
@@ -208,9 +207,9 @@ details[open]>summary>.indicator::before{content:'−'}
 :root{--reading-inset:16px}
 .hero-inner{padding-block:14px}
 .intent{font-size:.875rem}
-.case-head{grid-template-columns:minmax(0,1fr) 61px}
-.illustration{width:61px}
-.visual{scale:.45}
+.case-head{grid-template-columns:minmax(0,1fr) 68px}
+.illustration{width:68px}
+.visual{scale:.49}
 .case-head h2{font-size:1.55rem}
 }
 @media(prefers-reduced-motion:reduce){.visual.incoming,.visual.outgoing{animation:none}}
@@ -220,8 +219,8 @@ details[open]>summary>.indicator::before{content:'−'}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="site-head">
-    <span class="brand"><small>A map of human choices</small>Safeguard Atlas</span>
-    <div class="site-menu"><button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu-list" aria-label="Open site menu">☰</button><nav id="site-menu-list" class="glass" aria-label="More from the project" hidden><div class="eyebrow">More from the project</div><a href="../">Safeguard Atlas</a><a href="../about/">About this project</a><a href="../inquiry/" aria-current="page">Incident Inquiry</a><a href="../feedback/">Feedback &amp; Corrections</a></nav></div>
+    <a class="brand" href="../"><small>A map of human choices</small>Safeguard Atlas</a>
+    <div class="site-menu"><button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu-list" aria-label="Open site menu">☰</button><nav id="site-menu-list" class="glass" aria-label="More from the project" hidden><div class="eyebrow">More from the project</div><a href="../">Safeguard Atlas</a><a href="../inquiry/" aria-current="page">Incident Inquiry</a><a href="../about/">About This Project</a><a href="../feedback/">Feedback &amp; Corrections</a></nav></div>
   </div>
 </header>
 <main id="main" tabindex="-1"></main>
@@ -4435,15 +4434,14 @@ function renderReport(entry, previousArt) {
   }).join('');
   return `<article class="case-shell" aria-labelledby="case-title">
     <div class="case-head">
-      <div class="case-head-text">
-        <p class="case-meta">${escapeHtml(report.incident_period)}</p>
+      <div class="case-copy">
         <h2 id="case-title"${wideTitle ? ' class="case-title-wide"' : ''}>${escapeHtml(report.title)}</h2>
+        ${summary ? `<p class="case-summary">${escapeHtml(summary)}</p>` : ''}
+        <nav class="case-links" aria-label="Case context">
+          ${overview || findings ? '<a href="#case-background" data-open="case-background">Case background</a>' : ''}
+          <a href="#case-sources" data-open="case-sources">Sources</a>
+        </nav>
       </div>
-      ${summary ? `<p class="case-summary">${escapeHtml(summary)}</p>` : ''}
-      <nav class="case-links" aria-label="Case context">
-        ${overview || findings ? '<a href="#case-background" data-open="case-background">Case background</a>' : ''}
-        <a href="#case-sources" data-open="case-sources">Sources</a>
-      </nav>
       <div class="illustration" aria-hidden="true">
         ${previousArt ? renderCaseArt(previousArt, 'outgoing') : ''}
         ${renderCaseArt(art, previousArt ? 'incoming' : '')}

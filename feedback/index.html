@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Feedback &amp; Corrections · Safeguard Atlas</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
 :root {
   --bg: #f3f5f6;
@@ -15,6 +16,7 @@
   --focus: #3c7e9b;
   --serif: Newsreader, Georgia, serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", monospace;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--sans); }
@@ -22,11 +24,12 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(-
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .skip { position: absolute; inset: .5rem auto auto .5rem; transform: translateY(-200%); background: white; padding: .5rem; z-index: 1; }
 .skip:focus { transform: none; }
-header { border-bottom: 1px solid var(--line); }
-.brand { display: inline-block; padding: .9rem clamp(1.25rem, 3vw, 2rem); font: 500 1.65rem/1.13 var(--serif); color: var(--ink); text-decoration: none; }
-.brand:hover { color: var(--accent); }
-.brand small { display: block; margin-bottom: .2rem; color: var(--muted); font: .69rem/1.5 "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
-.wrap { width: min(100% - 2.5rem, 58rem); margin-inline: auto; }
+.site-header { position: relative; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+.site-head { position: relative; min-height: 69px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px 66px 10px 20px; }
+.brand { font: 500 26px/1.1 var(--serif); padding-top: 7px; color: inherit; text-decoration: none; }
+.brand small { display: block; font: 10px/1.6 var(--mono); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 3px; }
+.wrap { width: min(1060px, 100%); margin-inline: auto; padding-inline: 30px; }
+@media (max-width: 720px) { .wrap { padding-inline: 22px; } }
 .hero { background: var(--surface); border-bottom: 1px solid var(--line); padding-block: clamp(2.1rem, 5vw, 3.8rem) clamp(1.8rem, 4vw, 3rem); }
 h1 { margin: 0 0 .7rem; font: 400 clamp(2rem, 5vw, 3.15rem)/1.12 var(--serif); letter-spacing: -.025em; }
 .intro { max-width: 39rem; margin: 0; color: var(--muted); font-size: 1.06rem; }
@@ -54,7 +57,7 @@ button:disabled { opacity: .7; cursor: wait; }
 <link rel="stylesheet" href="../assets/site-menu.css"><script defer src="../assets/site-menu.js"></script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="../"><small>A map of human choices</small>Safeguard Atlas</a><div class="site-menu"><button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu-list" aria-label="Open site menu">☰</button><nav id="site-menu-list" class="glass" aria-label="More from the project" hidden><div class="eyebrow">More from the project</div><a href="../">Safeguard Atlas</a><a href="../about/">About this project</a><a href="../inquiry/">Incident Inquiry</a><a href="../feedback/" aria-current="page">Feedback &amp; Corrections</a></nav></div></header>
+<header class="site-header"><div class="site-head"><a class="brand" href="../"><small>A map of human choices</small>Safeguard Atlas</a><div class="site-menu"><button type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-menu-list" aria-label="Open site menu">☰</button><nav id="site-menu-list" class="glass" aria-label="More from the project" hidden><div class="eyebrow">More from the project</div><a href="../">Safeguard Atlas</a><a href="../inquiry/">Incident Inquiry</a><a href="../about/">About This Project</a><a href="../feedback/" aria-current="page">Feedback &amp; Corrections</a></nav></div></div></header>
 <main id="main">
   <section class="hero">
     <div class="wrap">
