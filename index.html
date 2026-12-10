@@ -226,6 +226,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script><script>const THREE = window.THREE;
 const scene = window.SCENE;
 const data = scene;
+{
+    // Pan the default overview upward without changing its distance or viewing angle.
+    const overview = data.cameras.overview;
+    const eye = new THREE.Vector3(...overview.position);
+    const target = new THREE.Vector3(...overview.target);
+    const backward = eye.clone().sub(target).normalize();
+    const right = new THREE.Vector3(0, 1, 0).cross(backward);
+    const offset = new THREE.Vector3().crossVectors(backward, right).normalize().multiplyScalar(-0.9);
+    overview.position = eye.add(offset).toArray();
+    overview.target = target.add(offset).toArray();
+}
 const BG = data.presentation?.palette?.background||"#f8faf9";
 class MapEngine {
     canvas;
