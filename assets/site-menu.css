@@ -59,4 +59,9 @@ header:has(> .site-menu) { position: relative; }
 }
 #site-menu-list a:hover { color: var(--blue, var(--focus)); }
 #site-menu-list [aria-current=page] { color: var(--blue, var(--focus)); font-weight: 600; }
-@media (max-width: 760px) { .site-menu { top: 16px; } }
+@media (max-width: 760px) {
+  .site-menu { top: 16px; }
+  .site-header .site-head { min-height: 64px; padding: 14px 14px 10px; }
+  .site-header .brand { font-size: 23px; padding-top: 0; }
+  .site-header .brand small { font-size: 9px; color: #586970; }
+}

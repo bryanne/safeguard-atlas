@@ -177,9 +177,6 @@ details[open]>summary>.indicator::before{content:'−'}
 }
 @media(max-width:760px){
 :root{--reading-inset:24px;--panel-title:30px}
-.site-head{min-height:64px;padding:14px 14px 10px}
-.brand{font-size:23px;padding-top:0}
-.brand small{font-size:9px}
 .hero-inner{padding-block:19px 16px}
 }
 @media(max-width:620px){
@@ -4316,6 +4313,7 @@ const fact = (label, value) => value ? `<dt>${label}</dt><dd>${escapeHtml(value)
 const listItems = items => items.length ? `<ul class="refs">${items.map(item => `<li>${item}</li>`).join('')}</ul>` : '';
 const caseRoute = id => '#case/' + encodeURIComponent(id);
 const indexRoute = id => '#index/' + encodeURIComponent(id);
+const atlasHome = document.querySelector('.site-head .brand').href;
 
 function locatorLabel(locator) {
   if (!locator) return '';
@@ -4352,7 +4350,10 @@ function evidence(references, sources) {
 function related(ids) {
   const links = list(ids).map(id => {
     const record = canonical.get(id);
-    return record ? `<a href="${indexRoute(id)}" target="_blank" rel="noopener">${escapeHtml(record.name)}</a>` : 'Safeguard link unavailable';
+    if (!record) return 'Safeguard link unavailable';
+    const url = new URL(atlasHome);
+    url.hash = 'safeguard=' + encodeURIComponent(id);
+    return `<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener">${escapeHtml(record.name)}</a>`;
   });
   return links.length ? `<p class="related"><strong class="fact-label">Related safeguards</strong>${links.join('<br>')}</p>` : '';
 }
