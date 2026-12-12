@@ -745,21 +745,30 @@ function navMarkers(){
 function navBreadcrumb(m){const area=navAreas.get(m?.nav_area_id||state.navArea),group=navGroups.get(m?.nav_group_id||state.navGroup);return `<nav class="taxonomy-trail" aria-label="Taxonomy path">${area?`<button data-nav="${area.id}">${esc(area.label)}</button>`:''}${group?`<span aria-hidden="true">›</span><button data-nav="${group.id}">${esc(group.label)}</button>`:''}</nav>`;}
 function matchingSafeguardIds(){return activeFilters()?new Set(filtered().map(c=>c.id)):null;}
 function navChildren(group,allowed=matchingSafeguardIds()){return group.children.filter(id=>!allowed||allowed.has(id));}
-const emptyDestinationMessage='No safeguards in this group match the current filters.';
-function destinationHasMatches(group,allowed=matchingSafeguardIds()){
- return !allowed||(group.children.length?group.children.some(id=>allowed.has(id)):allowed.has(group.control_id));
+const emptyDestinationMessage=node=>`No safeguards in this ${node.level===1?'area':'group'} match the current filters.`;
+function emptyDestinationNotice(node){
+ return `<p class="muted">${emptyDestinationMessage(node)}</p><button type="button" class="inline-btn" data-clear-destination-filters>Clear all filters</button>`;
+}
+function destinationHasMatches(node,allowed=matchingSafeguardIds()){
+ if(!allowed)return true;
+ if(node.level===1)return node.groups.some(id=>destinationHasMatches(navGroups.get(id),allowed));
+ return node.children.length?node.children.some(id=>allowed.has(id)):allowed.has(node.control_id);
 }
 function navBranchRows(node){
  if(node.level===1)return node.groups.map(id=>navGroups.get(id)).filter(g=>!activeFilters()||nodeMatches(g).length).map(g=>`<button class="filtered-item nav-choice" data-nav="${g.id}"><span>${esc(g.label)}</span><span aria-hidden="true">→</span></button>`).join('');
  const allowed=matchingSafeguardIds();
- if(!destinationHasMatches(node,allowed))return `<p class="muted">${emptyDestinationMessage}</p><button type="button" class="inline-btn" data-clear-destination-filters>Clear all filters</button>`;
+ if(!destinationHasMatches(node,allowed))return emptyDestinationNotice(node);
  const own=navChildren(node,allowed);return own.map(id=>{const m=db.mappings.find(m=>m.control_id===id&&m.nav_group_id===node.id&&!m.linked_method);return `<button class="filtered-item" data-map-select="${m.id}" aria-pressed="${state.selected===id}">${esc(byId(id).display_name)}</button>`;}).join('')||'<p class="muted">This destination is a safeguard with its own content.</p>';
 }
 function navPanel(){const node=navNode(state.readingArea);if(!node)return '<p>Select a map area.</p>';const desc={ 'Human Controls':'Review and intervene in what the system does.','Risk and Safety Planning':'Identify risks and plan how to manage them.','Governance':'Set responsibilities, rules and accountability for AI.','Agent Network':'Explore safeguards for agent identities, communication and collective behaviour.','Agent Oversight':'Explore how additional AI models monitor, check and supervise an agent’s work.','Monitoring and Response':'Observe activity, detect concerns, intervene and recover.','Infrastructure Security':'Protect the infrastructure, access and software that support AI systems.','Sandboxing and Containment':'Set boundaries on execution, access and resources.'};
  let intro=desc[node.label]||`Explore ${node.label.toLowerCase()} and its associated safeguards.`;
  let content=`<p class="area-intro">${esc(intro)}</p>`;
- if(node.level===1)content+=state.navStage==='picked'?`<button class="action" data-nav="${node.id}">Explore this area →</button>`:'<p class="muted">Choose a destination on the map or in the dropdown above.</p>';
- else {
+ if(node.level===1){
+  const hasMatches=destinationHasMatches(node);
+  if(!hasMatches)content+=`<section class="nav-destinations">${emptyDestinationNotice(node)}</section>`;
+  else if(state.navStage==='picked')content+=`<button class="action" data-nav="${node.id}">Explore this area →</button>`;
+  else content+='<p class="muted">Choose a destination on the map or in the dropdown above.</p>';
+ }else {
   if(node.control_id){const c=byId(node.control_id),m=db.mappings.find(m=>m.control_id===c.id&&m.nav_group_id===node.id);content+=`<p>${esc(c.panel.description[0])}</p><button class="record-link" data-map-select="${m.id}">About ${esc(c.display_name)} →</button>`;}
   if(node.explanatory_content)content+=`<details class="section"><summary>${esc(node.explanatory_content.label)}</summary>${node.explanatory_content.description.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`;
   content+=`<section class="nav-destinations"><h3>Safeguards and approaches</h3>${navBranchRows(node)}</section>`;
@@ -997,16 +1006,16 @@ function clearFilters(){for(const key of ['risk','function'])$(key).value='';cha
 $('clear-filters').onclick=clearFilters;
 function clearDestinationFilters(){
  const node=navNode(state.readingArea);
- if(state.mode!=='area'||node?.level!==2||!activeFilters())return;
+ if(state.mode!=='area'||!node||destinationHasMatches(node))return;
  save();state.token++;
  for(const key of Object.keys(state.filters)){
   state.filters[key]='';
   const control=$(key);if(control)control.value='';
  }
- focusStandaloneDestination(node);
+ if(node.level===2)focusStandaloneDestination(node);
  updateSummary();renderPanel();updateMap();
  $('nav-group-select')?.focus({preventScroll:true});
- announce('All filters cleared. The current group and map view are unchanged.');
+ announce(`All filters cleared. The current ${node.level===1?'area':'group'} and map view are unchanged.`);
 }
 const mobileHeaderLayout=matchMedia('(max-width:760px)');
 const atlasTopbar=document.querySelector('.topbar');
@@ -1073,11 +1082,11 @@ function focusStandaloneDestination(node){
 function navOpen(id){id=navForPhysical(id)||id;const n=navNode(id);if(!n)return;
  if(state.mode==='area'&&state.readingArea===id&&state.navStage==='browse'&&(!engine||engine.level()===(n.level===1?2:3)||engine.view===id&&engine.anim))return;
  save();state.token++;state.mode='area';state.readingArea=id;state.navArea=n.level===1?n.id:n.area_id;state.navGroup=n.level===2?n.id:null;state.navStage='browse';state.selected=null;state.selectedMappingId=null;state.route=null;state.example=false;state.exampleTransition=null;
- const hasMatches=n.level===1||destinationHasMatches(n);
+ const hasMatches=destinationHasMatches(n);
  if(n.level===2&&hasMatches)focusStandaloneDestination(n);
  // One framing for this group, never an additional per-safeguard zoom.
  const c=scene.cameras[id],already=engine?.level()===3&&n.level===2&&engine.isNearby(c.target,8)&&engine.target.distanceTo(new THREE.Vector3(...c.target))<.8;
- if(!already)navigate(id);else {state.view=id;if(engine)engine.view=id;}selectorSignature='';renderPanel();setScroll(0);updateMap();announce(`${n.label}. ${hasMatches?(n.level===1?'Level 2 destinations available.':'Level 3 safeguards available.'):emptyDestinationMessage}`);
+ if(!already)navigate(id);else {state.view=id;if(engine)engine.view=id;}selectorSignature='';renderPanel();setScroll(0);updateMap();announce(`${n.label}. ${hasMatches?(n.level===1?'Level 2 destinations available.':'Level 3 safeguards available.'):emptyDestinationMessage(n)}`);
 }
 function activateArea(id){pickNode(id);}
 function activateObject(id,group=null){const action=objectAction(id,group);if(!action)return;const hitIDs=engine?.byId.get(id)?.userData.sourceIds||[id];
