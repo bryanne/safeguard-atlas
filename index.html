@@ -1179,12 +1179,34 @@ function compactLabelSlots(defs,width,height,projections,metrics){
  }
  return slots;
 }
+function avoidMobileRiskLabelFooter(){
+ if(!mobile())return;
+ const label=markerNodes.find(({d})=>d.id===riskPlanningArea.id&&d.screen);
+ if(!label)return;
+ const {d,b}=label,rect=b.getBoundingClientRect();
+ const footer=document.querySelector('.map-footer').getBoundingClientRect();
+ const overlapsHorizontally=other=>rect.left<other.right&&rect.right>other.left;
+ if(!overlapsHorizontally(footer)||rect.bottom<=footer.top||rect.top>=footer.bottom)return;
+
+ const gap=6;
+ let bottom=footer.top-gap;
+ const neighbors=markerNodes.filter(node=>node!==label&&node.d.screen)
+  .map(node=>node.b.getBoundingClientRect()).filter(overlapsHorizontally)
+  .sort((a,b)=>b.bottom-a.bottom);
+ for(const other of neighbors){
+  if(bottom>other.top-gap&&bottom-rect.height<other.bottom+gap)bottom=other.top-gap;
+ }
+ const shift=bottom-rect.bottom;
+ d.screen.y+=shift;
+ b.style.top=d.screen.y+'px';
+}
 function layoutMarkers(){if(!engine)return;const level=engine.level();$('zoom-level').textContent='Level '+level+' of 3';$('view-name').textContent=level===1?'Overview':navNode(state.view)?.label||scene.cameras[state.view]?.title||'Exploring';
  const layouts=new Map();
  for(const {d,b} of markerNodes){const universe=slotUniverse(d),key=universe.map(x=>x.key).join('|');let slots=layouts.get(key);if(!slots){const projections=universe.map(x=>engine.project(x.point,[],false)),metrics=universe.map(x=>compactMeasure(x,engine.width));slots=compactLabelSlots(universe,engine.width,engine.height,projections,metrics);layouts.set(key,slots);}
   const slot=slots.find(s=>s.key===d.key),physical=d.mappingId?mappingProjection(mapById(d.mappingId)):areaProjection(d.id);const show=physical.visible&&!physical.occluded;b.hidden=!show;
   if(show&&slot){for(const prop of ['width','minHeight','fontSize','padding','lineHeight'])b.style[prop]='';b.style.maxWidth=slot.max+'px';b.style.left=slot.x+'px';b.style.top=slot.y+'px';b.style.transform='translate(-50%,-50%)';const p=engine.project(d.point,[],false);d.screen={x:slot.x,y:slot.y,anchorX:p.x,anchorY:p.y,labelW:slot.w,labelH:slot.h};}else d.screen=null;
  }
+ avoidMobileRiskLabelFooter();
  updateLocationCue(markerNodes.some(n=>n.d.active&&n.d.screen));drawPaths();drawLeaders();
 }
 function drawLeaders(){const svg=$('paths');svg.querySelectorAll('.label-leader,.label-pin,.selection-halo,.location-hit').forEach(n=>n.remove());for(const {d} of markerNodes){if(!d.screen||!d.active)continue;const s=d.screen,halo=document.createElementNS(svg.namespaceURI,'circle');halo.setAttribute('class','selection-halo');halo.setAttribute('r','12');halo.setAttribute('cx',s.anchorX);halo.setAttribute('cy',s.anchorY);svg.append(halo);const hit=document.createElementNS(svg.namespaceURI,'circle');hit.setAttribute('class','location-hit');hit.setAttribute('r','15');hit.setAttribute('cx',s.anchorX);hit.setAttribute('cy',s.anchorY);hit.onclick=e=>{e.stopPropagation();activateDefinition(d);};svg.append(hit);}}
